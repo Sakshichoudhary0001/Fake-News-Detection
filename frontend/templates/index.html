@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HGNN-BERT | Fake News Detection</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <span>HGNN-BERT</span>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-link active">Detect</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#how-it-works" class="nav-link">How It Works</a>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Fake News Detection</h1>
+            <p class="subtitle">Powered by Hybrid Graph Neural Network with BERT</p>
+            <p class="description">
+                Analyze news articles using advanced deep learning to detect misinformation 
+                with high accuracy through semantic analysis and propagation pattern recognition.
+            </p>
+        </section>
+
+        <!-- Main Detection Area -->
+        <main class="main-content">
+            <div class="detection-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-newspaper"></i> News Article Analysis</h2>
+                    <span class="status-badge" id="modelStatus">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Checking...</span>
+                    </span>
+                </div>
+                
+                <div class="input-section">
+                    <label for="newsText">Paste your news article text below:</label>
+                    <textarea 
+                        id="newsText" 
+                        placeholder="Enter the news article headline or full text here...&#10;&#10;Example: Scientists discover new species in deep ocean trenches, revealing unprecedented biodiversity in unexplored marine environments."
+                        rows="8"
+                    ></textarea>
+                    <div class="input-info">
+                        <span class="char-count"><span id="charCount">0</span> characters</span>
+                        <span class="word-count"><span id="wordCount">0</span> words</span>
+                    </div>
+                </div>
+
+                <div class="button-section">
+                    <button id="analyzeBtn" class="btn btn-primary">
+                        <i class="fas fa-magnifying-glass-chart"></i>
+                        Analyze News
+                    </button>
+                    <button id="clearBtn" class="btn btn-secondary">
+                        <i class="fas fa-eraser"></i>
+                        Clear
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-section" id="loadingSection" style="display: none;">
+                    <div class="loader">
+                        <div class="loader-spinner"></div>
+                        <p>Analyzing article...</p>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="resultsSection" style="display: none;">
+                    <div class="results-header">
+                        <h3><i class="fas fa-chart-pie"></i> Analysis Results</h3>
+                    </div>
+                    
+                    <div class="verdict-card" id="verdictCard">
+                        <div class="verdict-icon" id="verdictIcon">
+                            <i class="fas fa-circle-question"></i>
+                        </div>
+                        <div class="verdict-text">
+                            <span class="verdict-label">Verdict</span>
+                            <span class="verdict-value" id="verdictValue">--</span>
+                        </div>
+                        <div class="confidence-badge" id="confidenceBadge">
+                            <span class="confidence-value" id="confidenceValue">--%</span>
+                            <span class="confidence-label">Confidence</span>
+                        </div>
+                    </div>
+
+                    <div class="probability-section">
+                        <h4>Probability Distribution</h4>
+                        <div class="probability-bars">
+                            <div class="probability-item">
+                                <div class="prob-label">
+                                    <span class="prob-name fake">Fake News</span>
+                                    <span class="prob-value" id="fakeProbValue">0%</span>
+                                </div>
+                                <div class="prob-bar-container">
+                                    <div class="prob-bar fake" id="fakeProbBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="probability-item">
+                                <div class="prob-label">
+                                    <span class="prob-name real">Real News</span>
+                                    <span class="prob-value" id="realProbValue">0%</span>
+                                </div>
+                                <div class="prob-bar-container">
+                                    <div class="prob-bar real" id="realProbBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <i class="fas fa-microchip"></i>
+                            <span class="detail-label">Model:</span>
+                            <span class="detail-value" id="modelUsed">--</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span class="detail-label">Analyzed at:</span>
+                            <span class="detail-value" id="timestamp">--</span>
+                        </div>
+                    </div>
+
+                    <div class="note-section" id="noteSection" style="display: none;">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="noteText"></span>
+                    </div>
+                </div>
+
+                <!-- Error Section -->
+                <div class="error-section" id="errorSection" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="errorMessage">An error occurred</span>
+                </div>
+            </div>
+
+            <!-- Sample Articles -->
+            <div class="samples-section">
+                <h3><i class="fas fa-lightbulb"></i> Try Sample Articles</h3>
+                <div class="sample-cards">
+                    <div class="sample-card" data-sample="real">
+                        <span class="sample-badge real">Likely Real</span>
+                        <p>Scientists at NASA's Jet Propulsion Laboratory announced Tuesday the successful completion of the Mars Sample Return mission planning phase, marking a significant milestone in humanity's quest to study Martian geology and search for signs of ancient microbial life.</p>
+                    </div>
+                    <div class="sample-card" data-sample="fake">
+                        <span class="sample-badge fake">Likely Fake</span>
+                        <p>BREAKING!!! Scientists DON'T want you to know THIS secret! New miracle drug discovered that cures ALL diseases in just 24 hours! Share NOW before they delete this!!!</p>
+                    </div>
+                    <div class="sample-card" data-sample="neutral">
+                        <span class="sample-badge neutral">Test Case</span>
+                        <p>New study reveals potential link between social media usage and sleep patterns among teenagers, researchers call for more comprehensive longitudinal studies.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <h2><i class="fas fa-info-circle"></i> About HGNN-BERT</h2>
+            <div class="about-content">
+                <p>
+                    <strong>HGNN-BERT</strong> (Hybrid Graph Neural Network with BERT) is a state-of-the-art 
+                    deep learning model designed specifically for fake news detection. It combines the power of:
+                </p>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <i class="fas fa-brain"></i>
+                        <h4>BERT Encoder</h4>
+                        <p>Advanced natural language understanding for semantic analysis of news content</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-project-diagram"></i>
+                        <h4>Graph Attention Network</h4>
+                        <p>Analyzes information propagation patterns and social network structure</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-layer-group"></i>
+                        <h4>Multi-Head Fusion</h4>
+                        <p>Combines text and graph features using attention mechanisms</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>High Accuracy</h4>
+                        <p>Achieves superior performance compared to traditional methods</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="how-section">
+            <h2><i class="fas fa-cogs"></i> How It Works</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Text Input</h4>
+                        <p>Enter the news article text you want to analyze</p>
+                    </div>
+                </div>
+                <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Feature Extraction</h4>
+                        <p>BERT extracts semantic features from the text</p>
+                    </div>
+                </div>
+                <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Multi-Modal Fusion</h4>
+                        <p>Text and graph features are combined</p>
+                    </div>
+                </div>
+                <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Classification</h4>
+                        <p>Get prediction with confidence score</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2026 HGNN-BERT Fake News Detection. Research Project.</p>
+                <p class="disclaimer">
+                    <i class="fas fa-exclamation-circle"></i>
+                    This tool is for research purposes only. Always verify news through multiple trusted sources.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
