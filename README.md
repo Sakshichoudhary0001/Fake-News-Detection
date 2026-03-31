@@ -213,7 +213,7 @@ This project is for academic research purposes.
 
 ## 👥 Authors
 
-- [Your Name] - [Your Institution]
+- [Sakshi Kumari] -
 
 ## 🙏 Acknowledgments
 
